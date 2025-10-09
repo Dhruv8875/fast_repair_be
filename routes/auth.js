@@ -19,11 +19,17 @@ router.post('/login', async (req, res) => {
   const { email, password } = req.body;
   const user = await User.findOne({ email });
   if (!user) return res.status(404).json({ error: "Not found" });
+
   const valid = await bcrypt.compare(password, user.password);
   if (!valid) return res.status(401).json({ error: "Wrong password" });
 
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
-  res.json({ token, user });
+
+ 
+  const { password: _, ...userWithoutPassword } = user.toObject();
+
+  res.json({ token, user: userWithoutPassword });
 });
+
 
 module.exports = router;
